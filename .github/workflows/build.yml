@@ -78,7 +78,7 @@ jobs:
           # Enabled 2026-08. These two were commented out in dc951ec, the very first commit, and
           # never tried since -- there is no recorded failure behind them, only "need a lot of
           # testing" in that commit message.
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             arch: x64
             triplet: x64-linux
             generator: Ninja
@@ -109,7 +109,7 @@ jobs:
             extra-cmake: ""
             build-target: ""
 
-          - os: macos-14
+          - os: macos-15
             arch: arm64
             triplet: arm64-osx
             generator: Ninja
@@ -188,7 +188,7 @@ jobs:
           # has said for a while -- `"platform": "!ios&!wasm32"`. iOS forbids JIT, and asmjit's
           # virtmem.cpp does not compile there at all: `use of undeclared identifier
           # 'sys_icache_invalidate'`. Nothing to do; the manifest already asks correctly.
-          - os: macos-14
+          - os: macos-15
             arch: arm64
             triplet: arm64-ios-release
             generator: Ninja
@@ -205,7 +205,7 @@ jobs:
               -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0
             build-target: "--target CesiumNativeC"
 
-          - os: macos-14
+          - os: macos-15
             arch: arm64
             triplet: arm64-ios-simulator-release
             generator: Ninja
@@ -823,7 +823,9 @@ jobs:
           dotnet-version: '10.x'
 
       - name: Install the wasm workload
-        run: dotnet workload install wasm-tools
+        run: |
+          dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+          dotnet workload install wasm-tools
 
       - name: Publish a .NET wasm application against the archive
         shell: bash
