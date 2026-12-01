@@ -62,7 +62,7 @@ jobs:
           # and an anchored pattern would reject the very ones we probe with.
           case "${{ inputs.triplet }}" in
             *android*) echo "runner=ubuntu-latest" >> "$GITHUB_OUTPUT" ;;
-            *ios*)     echo "runner=macos-14"      >> "$GITHUB_OUTPUT" ;;
+            *ios*)     echo "runner=macos-26"      >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::no runner known for triplet '${{ inputs.triplet }}'"; exit 1 ;;
           esac
 
