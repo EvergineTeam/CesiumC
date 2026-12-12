@@ -67,7 +67,7 @@ safe-outputs:
   noop:
     report-as-issue: false
 source: EvergineTeam/Evergine.Bindings@v1
-source-sha: "f4fe7ec46bce2a552de860d3e07dfdfd2002aece"
+source-sha: "77234ab795a04dc8cb10f2da9ea6435fc6ee233b"
 ---
 
 # CI Doctor
