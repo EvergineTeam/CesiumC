@@ -506,30 +506,12 @@ jobs:
       - name: Install nasm
         uses: ilammy/setup-nasm@v1
 
-      # The version dotnet/emsdk pins for .NET 10. Matching it is the whole point: a native
+      # The version dotnet/emsdk pins for .NET 11. Matching it is the whole point: a native
       # archive has to be linkable by the runtime that will consume it.
-      - name: Setup emsdk 3.1.56
+      - name: Setup emsdk 6.0.2
         uses: mymindstorm/setup-emsdk@v14
         with:
-          version: 3.1.56
-
-      # ada-url needs the port from vcpkg 2025.02.14 on Emscripten below 4.x. It lands in
-      # cesium-native/extern/vcpkg/ports, which vcpkg-configuration.json already declares as an
-      # overlay, so no configuration change goes with it.
-      - name: Overlay port for ada-url
-        uses: actions/checkout@v6
-        with:
-          repository: microsoft/vcpkg
-          clean: false
-          ref: 2025.02.14
-          path: vcpkg-overlay-temp
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            ports/ada-url
-
-      - name: Move the overlay port into place
-        shell: bash
-        run: mv vcpkg-overlay-temp/ports/* cesium-native/extern/vcpkg/ports/
+          version: 6.0.2
 
       - name: Setup vcpkg
         uses: lukka/run-vcpkg@v11
@@ -820,30 +802,29 @@ jobs:
       - name: Setup .NET for the consumer check
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.x'
+          dotnet-version: '11.x'
 
       - name: Install the wasm workload
         run: |
-          dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+          dotnet new globaljson --sdk-version 11.0.100 --roll-forward latestFeature
           dotnet workload install wasm-tools
 
       - name: Publish a .NET wasm application against the archive
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dotnetcheck
+          mkdir -p dotnetcheck/wwwroot
 
           # Named after the DllImport, not after what CMake produced. The module name comes from
           # the file name, which is why the package renames it too.
           cp build/lib/libCesiumNativeC.a dotnetcheck/CesiumNativeC.a
 
           cat > dotnetcheck/Check.csproj <<'PROJ'
-          <Project Sdk="Microsoft.NET.Sdk">
+          <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
             <PropertyGroup>
-              <TargetFramework>net10.0</TargetFramework>
-              <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+              <TargetFramework>net11.0</TargetFramework>
               <OutputType>Exe</OutputType>
-              <WasmMainJSPath>main.mjs</WasmMainJSPath>
+              <WasmFingerprintAssets>false</WasmFingerprintAssets>
               <WasmBuildNative>true</WasmBuildNative>
               <InvariantGlobalization>true</InvariantGlobalization>
             </PropertyGroup>
@@ -853,7 +834,7 @@ jobs:
           </Project>
           PROJ
 
-          cat > dotnetcheck/main.mjs <<'MJS'
+          cat > dotnetcheck/wwwroot/main.mjs <<'MJS'
           import { dotnet } from './_framework/dotnet.js'
           const { runMain } = await dotnet.create();
           process.exit(await runMain());
@@ -906,7 +887,7 @@ jobs:
           CS
 
           dotnet publish dotnetcheck/Check.csproj -c Release
-          node dotnetcheck/bin/Release/net10.0/browser-wasm/AppBundle/main.mjs
+          node dotnetcheck/bin/Release/net11.0/publish/wwwroot/main.mjs
           echo "a .NET wasm application linked this archive and ran it"
 
       - name: Upload artifact
