@@ -7,7 +7,9 @@
 
 #include <cesium/cesium_tileset.h>
 
-#include <Cesium3DTilesSelection/BoundingVolume.h>
+// BoundingVolume and getBoundingVolumeCenter moved from Cesium3DTilesSelection to
+// Cesium3DTiles in cesium-native 0.67.0.
+#include <Cesium3DTiles/BoundingVolume.h>
 #include <Cesium3DTilesSelection/Tile.h>
 #include <Cesium3DTilesSelection/TileContent.h>
 #include <CesiumGeometry/BoundingSphere.h>
@@ -24,7 +26,7 @@ static const Tile* asTile(const CesiumTile* h) {
 }
 
 static CesiumBoundingVolume toBoundingVolume(
-    const Cesium3DTilesSelection::BoundingVolume& bv)
+    const Cesium3DTiles::BoundingVolume& bv)
 {
     CesiumBoundingVolume result;
     std::memset(&result, 0, sizeof(result));
@@ -59,7 +61,7 @@ static CesiumBoundingVolume toBoundingVolume(
         // S2CellBoundingVolume, BoundingCylinderRegion), try to get a
         // BoundingSphere from the center + approximate extent.
         result.type = CESIUM_BOUNDING_VOLUME_SPHERE;
-        glm::dvec3 center = Cesium3DTilesSelection::getBoundingVolumeCenter(bv);
+        glm::dvec3 center = Cesium3DTiles::getBoundingVolumeCenter(bv);
         result.volume.sphere.center = fromGlm(center);
         result.volume.sphere.radius = 0.0;
     }
