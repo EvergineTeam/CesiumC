@@ -813,19 +813,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dotnetcheck
+          mkdir -p dotnetcheck/wwwroot
 
           # Named after the DllImport, not after what CMake produced. The module name comes from
           # the file name, which is why the package renames it too.
           cp build/lib/libCesiumNativeC.a dotnetcheck/CesiumNativeC.a
 
           cat > dotnetcheck/Check.csproj <<'PROJ'
-          <Project Sdk="Microsoft.NET.Sdk">
+          <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
             <PropertyGroup>
               <TargetFramework>net11.0</TargetFramework>
-              <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
               <OutputType>Exe</OutputType>
-              <WasmMainJSPath>main.mjs</WasmMainJSPath>
+              <WasmFingerprintAssets>false</WasmFingerprintAssets>
               <WasmBuildNative>true</WasmBuildNative>
               <InvariantGlobalization>true</InvariantGlobalization>
             </PropertyGroup>
@@ -835,7 +834,7 @@ jobs:
           </Project>
           PROJ
 
-          cat > dotnetcheck/main.mjs <<'MJS'
+          cat > dotnetcheck/wwwroot/main.mjs <<'MJS'
           import { dotnet } from './_framework/dotnet.js'
           const { runMain } = await dotnet.create();
           process.exit(await runMain());
@@ -888,7 +887,7 @@ jobs:
           CS
 
           dotnet publish dotnetcheck/Check.csproj -c Release
-          node dotnetcheck/bin/Release/net11.0/browser-wasm/AppBundle/main.mjs
+          node dotnetcheck/bin/Release/net11.0/publish/wwwroot/main.mjs
           echo "a .NET wasm application linked this archive and ran it"
 
       - name: Upload artifact
