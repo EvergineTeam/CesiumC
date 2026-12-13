@@ -123,7 +123,12 @@ target_link_libraries(CesiumNativeC
         CesiumGltfReader
         CesiumGltfWriter
         CesiumGltfContent
-        Cesium3DTilesContent
+        # Renamed in cesium-native 0.67.0: the old Cesium3DTilesContent became
+        # Cesium3DTiles, and it is also where BoundingVolume now lives.
+        Cesium3DTiles
+        # New in cesium-native 0.67.0. GltfConverters and registerAllConverterTypes
+        # (formerly Cesium3DTilesContent::registerAllTileContentTypes) moved here.
+        CesiumGltfConverters
         CesiumJsonWriter
         CesiumUtility
         Cesium3DTilesSelection

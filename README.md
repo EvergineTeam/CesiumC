@@ -69,7 +69,7 @@ See [`example/example.c`](example/example.c) for a complete program that loads C
 
 This C binding is mostly focused on integration within render engines, therefore, some cesium-native capabilities are not intended to be covered. Right now, following features are not exposed by this C API:
 
-- **Modules**: Cesium3DTilesContent, CesiumGltfContent (manipulation), CesiumGeometry, CesiumQuantizedMeshTerrain, CesiumVectorData, CesiumITwinClient
+- **Modules**: Cesium3DTiles (formerly Cesium3DTilesContent), CesiumGltfConverters, CesiumGltfContent (manipulation), CesiumGeometry, CesiumQuantizedMeshTerrain, CesiumVectorData, CesiumITwinClient
 - **Raster overlays**: Bing Maps, Google Maps, WMTS, Azure Maps; per-overlay alpha/filter options
 - **Ion client**: asset upload/delete, user profile
 - **Geospatial**: Web Mercator / Geographic projections, `CartographicPolygon`, S2 cell utilities
