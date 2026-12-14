@@ -67,7 +67,7 @@ safe-outputs:
   noop:
     report-as-issue: false
 source: EvergineTeam/Evergine.Bindings@v1
-source-sha: "8702ba4c7ea5725718355c521ef107646a662edc"
+source-sha: "7c3a20034f1ede1d944227a38b11fb9c797ba4ab"
 ---
 
 # C++ Wrapper Porter
