@@ -180,16 +180,11 @@ private:
 
 } // anonymous namespace
 
-// GltfConverters moved to the new CesiumGltfConverters library in cesium-native 0.67.0,
-// and registerAllTileContentTypes was renamed registerAllConverterTypes.
-#include <CesiumGltfConverters/registerAllConverterTypes.h>
-
-static std::once_flag g_contentTypesRegistered;
+// Converters no longer need registering: cesium-native 0.68.0 deprecated
+// CesiumGltfConverters::registerAllConverterTypes and GltfConverters now registers the
+// built-in converters itself on first use.
 
 static AsyncSystemWrapper* createAsyncSystemWrapper() {
-    std::call_once(g_contentTypesRegistered, []() {
-        CesiumGltfConverters::registerAllConverterTypes();
-    });
 #ifdef CESIUMC_NO_THREADS
     std::shared_ptr<CTaskProcessor> pTP = std::make_shared<DeferredTaskProcessor>();
 #else
